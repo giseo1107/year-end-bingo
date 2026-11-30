@@ -33,8 +33,12 @@
     .goal { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .875rem; }
     .goal button { border: 2px solid #2B2118; height: 2.75rem; padding: 0 .75rem; font-size: .8333rem; font-weight: 800; }
     .goal button.selected { background-color: #2B2118 !important; color: #FFF4E0 !important; }
-    #status { font-size: 1.125rem; font-weight: 900; min-height: 1.5625rem; }
-    #status.bingo { background: #C8102E; color: #FFFFFF; padding: .75rem; text-align: center; }
+    /* 빙고 알림 칸은 늘 같은 높이라 빙고가 떠도 판이 밀리지 않는다 */
+    #status { height: 3.25rem; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 1.125rem; font-weight: 900; line-height: 1.25; }
+    #status small { font-size: .875rem; font-weight: 800; }
+    #status.bingo { background: #C8102E; color: #FFFFFF; animation: pop .5s ease-out; }
+    @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #status.bingo { animation: none; } }
     #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; width: 100%; container-type: inline-size; }
     /* 칸 글자는 판 폭(cqi)을 따라가서 어느 화면에서나 칸 안 줄바꿈이 같다. cqi를 모르는 브라우저는 앞의 rem 값을 쓴다 */
     .cell { aspect-ratio: 1 / 1; min-width: 0; overflow: hidden; padding: .125rem; border: 2px solid #2B2118; background: #FFFFFF !important; color: #2B2118 !important; font-size: .8125rem; font-size: 3.8cqi; font-weight: 700; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center; }
@@ -44,8 +48,9 @@
     .cell.line { background: #C8102E !important; color: #FFFFFF !important; }
     .cell.free { background: #F2A900 !important; color: #2B2118 !important; }
     .cell.free.line { background: #C8102E !important; color: #FFFFFF !important; }
-    .hint, .error, .call-note, .history-label { font-size: .875rem; line-height: 1.55; }
+    .hint, .error, .call-note, .history-label, .share-msg { font-size: .875rem; line-height: 1.55; }
     .error { color: #C8102E; min-height: 1.3125rem; }
+    .share-msg { min-height: 1.3125rem; margin-top: -.5rem; }
     .number-row { display: flex; gap: .5rem; align-items: stretch; }
     .number-row input { width: 40%; min-width: 0; height: 3rem; padding: 0 .5rem; border: 2px solid #2B2118; font-size: 1.125rem; }
     .number-row button { flex: 1; height: 3rem; }
@@ -63,32 +68,38 @@
   <main class="app">
     <section id="home" class="screen active" aria-label="홈"><div class="stack">
       <h1>송년 빙고</h1>
-      <p class="intro">올해 내가 해 본 일로 하는 빙고입니다. 한 사람이 부르고, 나머지는 각자 폰에서 빙고판을 받으세요.</p>
+      <p class="intro">올해 내가 해 본 일로 하는 송년회 빙고예요. 한 사람이 부르고, 나머지는 각자 폰에서 빙고판을 받아요.</p>
       <button id="playerBtn" class="primary" type="button">내 빙고판 받기</button>
       <button id="callerBtn" class="caller-main" type="button">부르는 사람 하기</button>
-      <div class="rules"><div>1. 부르는 사람이 일을 하나씩 읽습니다.</div><div>2. 내 판에 그 일이 있고, 올해 정말 해 봤다면 칸을 칠합니다.</div><div>3. 가로·세로·대각선으로 목표한 줄 수를 먼저 채우면 빙고를 외칩니다.</div><div>4. 가운데 칸은 모두에게 주는 선물입니다.</div></div>
+      <button class="outline wide inviteBtn" type="button">친구 부르기</button>
+      <p class="share-msg" aria-live="polite"></p>
+      <div class="rules"><div>1. 부르는 사람이 일을 하나씩 읽어요.</div><div>2. 내 판에 그 일이 있고, 올해 정말 해 봤다면 칸을 칠해요.</div><div>3. 가로·세로·대각선으로 정한 줄 수를 먼저 채우면 "빙고!"를 외쳐요.</div><div>4. 가운데 칸은 처음부터 칠해져 있어요.</div></div>
     </div></section>
     <section id="player" class="screen" aria-label="내 빙고판"><div class="stack">
       <div class="topline"><strong id="boardTitle">빙고판 1번</strong><button class="outline homeBtn" type="button">처음으로</button></div>
-      <div class="goal"><span>목표</span><button type="button" data-goal="1">1줄</button><button type="button" data-goal="3" class="selected">3줄</button><button type="button" data-goal="5">5줄</button></div>
-      <div id="status"></div><div id="board" aria-label="빙고판"></div>
-      <p class="hint">판 번호를 알면 같은 판을 다시 열 수 있습니다.</p>
-      <div class="number-row"><input id="numInput" type="number" min="1" max="999" placeholder="판 번호" /><button id="numBtn" class="outline" type="button">이 번호로 열기</button></div>
+      <div class="goal"><span>목표</span><button type="button" data-goal="1" class="selected">1줄</button><button type="button" data-goal="2">2줄</button><button type="button" data-goal="3">3줄</button></div>
+      <div id="status" aria-live="polite"></div><div id="board" aria-label="빙고판"></div>
+      <p class="hint">판 번호는 판을 다시 열 때 쓰는 번호예요.</p>
+      <div class="number-row"><input id="numInput" type="number" inputmode="numeric" min="1" max="999" placeholder="판 번호" /><button id="numBtn" class="outline" type="button">이 번호로 열기</button></div>
       <div id="numError" class="error" aria-live="polite"></div>
       <button id="newBtn" class="outline wide" type="button">다른 판 받기</button>
     </div></section>
     <section id="caller" class="screen" aria-label="부르는 사람"><div class="stack">
-      <div class="topline"><strong id="callCount">부른 일 0 / 75</strong><button class="outline homeBtn" type="button">처음으로</button></div>
-      <div id="called" class="waiting">아래 버튼을 눌러 시작하세요</div>
+      <div class="topline"><strong id="callCount">부른 일 0 / 36</strong><button class="outline homeBtn" type="button">처음으로</button></div>
+      <div id="called" class="waiting">아래 버튼을 눌러 시작해요</div>
       <button id="nextBtn" class="primary" type="button">다음 일 부르기</button>
-      <p class="call-note">큰 소리로 읽어 주세요. 올해 해 본 사람만 칸을 칠합니다.</p>
+      <p class="call-note">큰 소리로 읽어 주세요. 올해 해 본 사람만 칸을 칠해요.<br>시작 전에 목표 줄 수를 다 같이 정해요. 처음이면 1줄이 알맞아요.</p>
+      <button class="outline wide inviteBtn" type="button">친구 부르기</button>
+      <p class="share-msg" aria-live="polite"></p>
       <div class="history-label">지금까지 부른 일</div><ol id="history"></ol>
       <button id="resetCallBtn" class="outline wide" type="button">새로 섞어 처음부터</button>
     </div></section>
   </main>
 <script>
-const ITEM_DATA = "해돋이를 봤다;새 취미가 생겼다;여행을 다녀왔다;책을 5권 넘게 읽었다;운동을 한 달 넘게 했다;이사를 했다;새 친구를 사귀었다;요리를 새로 배웠다;영화관에 3번 넘게 갔다;콘서트나 공연을 봤다;바다에 발을 담갔다;산 정상에 올랐다;자전거를 탔다;눈사람을 만들었다;꽃구경을 갔다;단풍 구경을 갔다;캠핑을 했다;놀이공원에 갔다;헌혈이나 기부를 했다;봉사 활동을 했다;손편지를 썼다;상을 받았다;자격증을 땄다;새 언어를 공부했다;일기를 한 달 넘게 썼다;머리 모양을 크게 바꿨다;휴대폰을 바꿨다;식물을 키웠다;반려동물과 살았다;새벽 기차나 비행기를 탔다;밤을 새웠다;길에서 돈을 주웠다;무언가를 잃어버렸다;건강검진을 받았다;치과에 갔다;다이어트에 도전했다;매운 음식에 도전했다;걷기 대회에 나갔다;수영을 했다;스키나 보드를 탔다;결혼식에 갔다;돌잔치에 갔다;동창을 만났다;사진을 인화했다;방을 대청소했다;가구를 조립했다;김장을 도왔다;직접 케이크를 만들었다;새 맛집을 찾았다;혼자 영화를 봤다;혼자 밥을 먹었다;노래방에 갔다;볼링이나 당구를 쳤다;보드게임을 했다;퍼즐을 다 맞췄다;드라마를 정주행했다;새 앱을 깔고 매일 썼다;온라인 강의를 끝까지 들었다;발표를 했다;면접을 봤다;새 일을 시작했다;적금을 들었다;가계부를 썼다;중고 거래를 했다;택배를 10번 넘게 받았다;비를 흠뻑 맞았다;무지개를 봤다;별똥별이나 보름달을 봤다;새벽에 일어나 산책했다;처음 가 본 동네를 걸었다;길을 잃었다;지각을 했다;깜짝 선물을 했다;울 만큼 웃었다;고맙다는 말을 들었다";
-const ITEMS = ITEM_DATA.split(";"); const FREE = "올해도 수고한 나";
+// 판은 번호로 정해져서(같은 번호면 어느 폰에서나 같은 판) 부르는 사람과 받는 사람이 같은 목록을 쓴다. 목록을 바꾸면 판도 바뀐다
+const ITEM_DATA = "여행을 다녀왔다;새 취미가 생겼다;책을 한 권 끝까지 읽었다;운동을 새로 시작했다;영화관에서 영화를 봤다;꽃구경이나 단풍 구경을 갔다;결혼식에 갔다;동창을 만났다;방을 대청소했다;새 맛집을 찾았다;혼자 밥을 먹었다;노래방에 갔다;드라마를 정주행했다;중고 거래를 했다;택배를 10번 넘게 받았다;비를 흠뻑 맞았다;처음 가 본 동네를 걸었다;깜짝 선물을 했다;울 만큼 웃었다;고맙다는 말을 들었다;밤을 새웠다;무언가를 잃어버렸다;건강검진을 받았다;치과에 갔다;다이어트에 도전했다;매운 음식에 도전했다;배달 음식을 시켜 먹었다;알람을 끄고 다시 잤다;비밀번호를 잊어버렸다;새 옷을 샀다;셀카를 찍었다;야식을 먹었다;감기에 걸렸다;붕어빵을 사 먹었다;가족과 외식을 했다;친구 생일을 챙겼다";
+const ITEMS = ITEM_DATA.split(";"); const FREE = "올해도 수고한 나"; const LAST = ITEMS.length - 1;
+const INVITE = "송년회 빙고 한 판 해요 🎉\n올해 '배달 음식을 시켜 먹었다', '비밀번호를 잊어버렸다' 중에 안 해 본 사람? 이렇게 올해 해 본 일로 칸을 칠하는 빙고예요. 한 줄 먼저 채우면 빙고!\n각자 폰에서 '내 빙고판 받기'만 누르면 바로 시작이에요.";
 function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function seededShuffle(arr, seed){ const rnd = mulberry32(seed); const r = arr.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 function boardFor(num){ const s = seededShuffle(ITEMS, num).slice(0, 24); s.splice(12, 0, FREE); return s; }
@@ -96,27 +107,38 @@ const LINES = [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,
 function countLines(marks){ return LINES.filter(function(line){ return line.every(function(i){ return marks[i]; }); }).length; }
 function lineCells(marks){ var cells = []; LINES.forEach(function(line){ if (line.every(function(i){ return marks[i]; })) cells = cells.concat(line); }); return Array.from(new Set(cells)).sort(function(a,b){ return a-b; }); }
 function shuffle(a){ const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
-var game = {state:"home", boardNum:0, board:[], marks:[], goal:3, callDeck:[], callIndex:-1};
+var game = {state:"home", boardNum:0, board:[], marks:[], goal:1, scored:false, callDeck:[], callIndex:-1};
 var pending = { action: "", button: null, timer: 0 };
 var offBack = null;
+// 앱이 꺼졌다 켜져도 판·칠한 칸·부른 기록이 남는다. 12시간 지난 기록은 지난 모임 것이라 버린다(목표 줄 수만 남김)
+var KEY = 'year-end-bingo';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({v: ITEM_DATA.length, at: Date.now(), boardNum: game.boardNum, marks: game.marks, goal: game.goal, scored: game.scored, callDeck: game.callDeck, callIndex: game.callIndex})); } catch (e) {} }
+function load(){ try { var s = JSON.parse(localStorage.getItem(KEY)); if (!s || s.v !== ITEM_DATA.length) return; if ([1,2,3].indexOf(s.goal) !== -1) game.goal = s.goal; if (!(Date.now() - s.at < 12 * 3600 * 1000)) return; if (Number.isInteger(s.boardNum) && s.boardNum >= 1 && s.boardNum <= 999 && Array.isArray(s.marks) && s.marks.length === 25) { game.boardNum = s.boardNum; game.board = boardFor(s.boardNum); game.marks = s.marks.map(Boolean); game.marks[12] = true; game.scored = s.scored === true; } if (Array.isArray(s.callDeck) && s.callDeck.length === ITEMS.length && s.callDeck.every(function(t){ return ITEMS.indexOf(t) !== -1; }) && Number.isInteger(s.callIndex) && s.callIndex >= -1 && s.callIndex <= LAST) { game.callDeck = s.callDeck; game.callIndex = s.callIndex; } } catch (e) {} }
 function goHome(){ show('home'); }
-function show(state){ game.state = state; document.querySelectorAll('.screen').forEach(function(el){ el.classList.toggle('active', el.id === state); }); clearPending(); window.ait?.awake?.(state === 'caller'); if (state === 'home') { offBack?.(); offBack = null; } else if (!offBack) offBack = window.ait?.onBack?.(goHome); }
+// 처음으로·안드로이드 뒤로가기 모두 홈으로만 간다. 판과 부른 기록은 그대로라 홈 버튼으로 이어 한다
+function show(state){ game.state = state; document.querySelectorAll('.screen').forEach(function(el){ el.classList.toggle('active', el.id === state); }); clearPending(); document.querySelectorAll('.share-msg').forEach(function(el){ el.textContent = ''; }); window.ait?.awake?.(state !== 'home'); if (state === 'home') { offBack?.(); offBack = null; renderHome(); } else if (!offBack) offBack = window.ait?.onBack?.(goHome); window.scrollTo(0, 0); }
+function renderHome(){ document.getElementById('playerBtn').textContent = game.board.length ? '내 빙고판 이어 하기' : '내 빙고판 받기'; document.getElementById('callerBtn').textContent = game.callIndex >= 0 ? '부르기 이어 하기' : '부르는 사람 하기'; }
 function clearPending(){ if (pending.timer) clearTimeout(pending.timer); if (pending.button && pending.button.dataset.original) pending.button.textContent = pending.button.dataset.original; pending = {action:"", button:null, timer:0}; }
 function confirmAction(button, action, message, fn){ if (pending.action === action && pending.button === button) { clearPending(); fn(); return; } clearPending(); pending = {action:action, button:button, timer:0}; button.dataset.original = button.textContent; button.textContent = message; pending.timer = setTimeout(clearPending, 3000); }
-function openBoard(num){ game.boardNum = num; game.board = boardFor(num); game.marks = Array(25).fill(false); game.marks[12] = true; game.goal = 3; game.scored = false; document.getElementById('numInput').value = num; document.getElementById('numError').textContent = ''; show('player'); renderPlayer(); }
-function toggleCell(i){ if (i === 12) return; game.marks[i] = !game.marks[i]; if (game.marks[i]) window.ait?.haptic?.('tickWeak'); renderPlayer(); }
-function renderPlayer(){ document.getElementById('boardTitle').textContent = '빙고판 ' + game.boardNum + '번'; var lines = countLines(game.marks); var status = document.getElementById('status'); if (lines >= game.goal) { if (status.className !== 'bingo') { window.ait?.haptic?.('success'); if (!game.scored) { game.scored = true; window.ait?.score?.(game.marks.filter(Boolean).length); } } status.textContent = '빙고! ' + game.goal + '줄을 채웠습니다'; status.className = 'bingo'; } else { status.textContent = '지금 ' + lines + '줄 · 목표 ' + game.goal + '줄'; status.className = ''; } document.querySelectorAll('[data-goal]').forEach(function(btn){ btn.classList.toggle('selected', Number(btn.dataset.goal) === game.goal); }); var finished = lineCells(game.marks); var board = document.getElementById('board'); board.innerHTML = ''; game.board.forEach(function(text, i){ var b = document.createElement('button'); var length = text.replace(/\s/g, '').length; b.type = 'button'; b.className = 'cell' + (length >= 12 ? ' long' : length >= 9 ? ' medium' : '') + (game.marks[i] ? ' marked' : '') + (finished.indexOf(i) !== -1 ? ' line' : '') + (i === 12 ? ' free' : ''); b.textContent = text; b.setAttribute('aria-pressed', String(game.marks[i])); b.addEventListener('click', function(){ toggleCell(i); }); board.appendChild(b); }); }
-function callNext(){ if (game.callIndex >= 74) return; game.callIndex += 1; renderCaller(); }
-function renderCaller(){ var count = game.callIndex + 1; document.getElementById('callCount').textContent = '부른 일 ' + count + ' / 75'; var called = document.getElementById('called'); if (game.callIndex < 0) { called.textContent = '아래 버튼을 눌러 시작하세요'; called.className = 'waiting'; } else { called.textContent = game.callDeck[game.callIndex]; called.className = ''; } var next = document.getElementById('nextBtn'); next.disabled = game.callIndex >= 74; next.textContent = next.disabled ? '다 불렀습니다' : '다음 일 부르기'; var history = document.getElementById('history'); history.innerHTML = ''; for (var i = game.callIndex; i >= 0; i--) { var item = document.createElement('li'); item.textContent = (i + 1) + '. ' + game.callDeck[i]; history.appendChild(item); } }
+function openBoard(num){ game.boardNum = num; game.board = boardFor(num); game.marks = Array(25).fill(false); game.marks[12] = true; game.scored = false; document.getElementById('numError').textContent = ''; save(); show('player'); renderPlayer(); }
+function toggleCell(i){ if (i === 12) return; game.marks[i] = !game.marks[i]; if (game.marks[i]) window.ait?.haptic?.('tickWeak'); save(); renderPlayer(true); }
+function renderPlayer(byTap){ document.getElementById('boardTitle').textContent = '빙고판 ' + game.boardNum + '번'; document.getElementById('numInput').value = game.boardNum; var lines = countLines(game.marks); var status = document.getElementById('status'); var wasBingo = status.classList.contains('bingo'); status.textContent = ''; if (lines >= game.goal) { if (byTap && !wasBingo) window.ait?.haptic?.('confetti'); if (!game.scored) { game.scored = true; save(); window.ait?.score?.(game.marks.filter(Boolean).length); } var big = document.createElement('span'); big.textContent = '빙고!'; var small = document.createElement('small'); small.textContent = '크게 외치고 부르는 사람에게 판을 보여 주세요'; status.append(big, small); status.className = 'bingo'; } else { status.textContent = '지금 ' + lines + '줄 · 목표 ' + game.goal + '줄'; status.className = ''; } document.querySelectorAll('[data-goal]').forEach(function(btn){ btn.classList.toggle('selected', Number(btn.dataset.goal) === game.goal); }); var finished = lineCells(game.marks); var board = document.getElementById('board'); board.innerHTML = ''; game.board.forEach(function(text, i){ var b = document.createElement('button'); var length = text.replace(/\s/g, '').length; b.type = 'button'; b.className = 'cell' + (length >= 12 ? ' long' : length >= 9 ? ' medium' : '') + (game.marks[i] ? ' marked' : '') + (finished.indexOf(i) !== -1 ? ' line' : '') + (i === 12 ? ' free' : ''); b.textContent = text; b.setAttribute('aria-pressed', String(game.marks[i])); b.addEventListener('click', function(){ toggleCell(i); }); board.appendChild(b); }); }
+function callNext(){ if (game.callIndex >= LAST) return; game.callIndex += 1; save(); renderCaller(); }
+function renderCaller(){ var count = game.callIndex + 1; document.getElementById('callCount').textContent = '부른 일 ' + count + ' / ' + ITEMS.length; var called = document.getElementById('called'); if (game.callIndex < 0) { called.textContent = '아래 버튼을 눌러 시작해요'; called.className = 'waiting'; } else { called.textContent = game.callDeck[game.callIndex]; called.className = ''; } var next = document.getElementById('nextBtn'); next.disabled = game.callIndex >= LAST; next.textContent = next.disabled ? '다 불렀어요' : '다음 일 부르기'; var history = document.getElementById('history'); history.innerHTML = ''; for (var i = game.callIndex; i >= 0; i--) { var item = document.createElement('li'); item.textContent = (i + 1) + '. ' + game.callDeck[i]; history.appendChild(item); } }
 function randomBoard(){ return Math.floor(Math.random() * 999) + 1; }
-document.getElementById('playerBtn').addEventListener('click', function(){ openBoard(randomBoard()); });
-document.getElementById('callerBtn').addEventListener('click', function(){ game.callDeck = shuffle(ITEMS); game.callIndex = -1; show('caller'); renderCaller(); });
-document.querySelectorAll('.homeBtn').forEach(function(btn){ btn.addEventListener('click', function(){ confirmAction(btn, 'home', '한 번 더 누르면 처음으로', function(){ show('home'); }); }); });
-document.querySelectorAll('[data-goal]').forEach(function(btn){ btn.addEventListener('click', function(){ game.goal = Number(btn.dataset.goal); renderPlayer(); }); });
-document.getElementById('newBtn').addEventListener('click', function(){ var dirty = game.marks.some(function(mark, i){ return i !== 12 && mark; }); if (dirty) confirmAction(this, 'newBoard', '한 번 더 누르면 칠한 칸이 지워집니다', function(){ openBoard(randomBoard()); }); else openBoard(randomBoard()); });
-document.getElementById('numBtn').addEventListener('click', function(){ var input = document.getElementById('numInput'); var num = Number(input.value); var error = document.getElementById('numError'); if (!Number.isInteger(num) || num < 1 || num > 999) { error.textContent = '1부터 999까지의 번호를 적어 주세요.'; return; } error.textContent = ''; var dirty = game.marks.some(function(mark, i){ return i !== 12 && mark; }); if (dirty) confirmAction(this, 'openNumber', '한 번 더 누르면 칠한 칸이 지워집니다', function(){ openBoard(num); }); else openBoard(num); });
+function dirty(){ return game.marks.some(function(mark, i){ return i !== 12 && mark; }); }
+// 토스판은 토스 공유 링크, 웹판은 사이트 주소를 window.ait.share가 붙인다. 공유 창을 못 열면 검색 안내를 붙인 글을 복사한다
+function invite(msg){ msg.textContent = ''; var text = INVITE + "\n\n토스에서 '송년 빙고'를 검색하면 바로 열려요."; var copyFallback = function(){ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ msg.textContent = '공유 창을 못 열어서 초대 글을 복사했어요. 친구에게 붙여 넣어 보내 주세요'; }, function(){ msg.textContent = '공유하지 못했어요'; }); else msg.textContent = '공유하지 못했어요'; }; var p = window.ait && window.ait.share ? window.ait.share(INVITE) : null; if (!p) { copyFallback(); return; } p.then(function(r){ if (r === 'copied') msg.textContent = '초대 글을 복사했어요. 친구에게 붙여 넣어 보내 주세요'; }, copyFallback); }
+document.getElementById('playerBtn').addEventListener('click', function(){ if (game.board.length) { show('player'); renderPlayer(); } else openBoard(randomBoard()); });
+document.getElementById('callerBtn').addEventListener('click', function(){ if (!game.callDeck.length) { game.callDeck = shuffle(ITEMS); game.callIndex = -1; save(); } show('caller'); renderCaller(); });
+document.querySelectorAll('.homeBtn').forEach(function(btn){ btn.addEventListener('click', goHome); });
+document.querySelectorAll('.inviteBtn').forEach(function(btn){ btn.addEventListener('click', function(){ invite(btn.nextElementSibling); }); });
+document.querySelectorAll('[data-goal]').forEach(function(btn){ btn.addEventListener('click', function(){ game.goal = Number(btn.dataset.goal); save(); renderPlayer(true); }); });
+document.getElementById('newBtn').addEventListener('click', function(){ if (dirty()) confirmAction(this, 'newBoard', '한 번 더 누르면 칠한 칸이 지워져요', function(){ openBoard(randomBoard()); }); else openBoard(randomBoard()); });
+document.getElementById('numBtn').addEventListener('click', function(){ var num = Number(document.getElementById('numInput').value); var error = document.getElementById('numError'); if (!Number.isInteger(num) || num < 1 || num > 999) { error.textContent = '1부터 999까지 번호를 적어 주세요.'; return; } error.textContent = ''; if (dirty()) confirmAction(this, 'openNumber', '한 번 더 누르면 칠한 칸이 지워져요', function(){ openBoard(num); }); else openBoard(num); });
 document.getElementById('nextBtn').addEventListener('click', callNext);
-document.getElementById('resetCallBtn').addEventListener('click', function(){ var button = this; confirmAction(button, 'resetCalls', '한 번 더 누르면 부른 기록이 지워집니다', function(){ game.callDeck = shuffle(ITEMS); game.callIndex = -1; renderCaller(); }); });
+document.getElementById('resetCallBtn').addEventListener('click', function(){ confirmAction(this, 'resetCalls', '한 번 더 누르면 부른 기록이 지워져요', function(){ game.callDeck = shuffle(ITEMS); game.callIndex = -1; save(); renderCaller(); }); });
+load(); renderHome();
 </script>
 
 <script>// 웹(PWA·Microsoft Store)판에서 토스 SDK 창구(src/main.js의 window.ait)와 같은 모양을 브라우저 기능으로 만든다.
@@ -128,7 +150,8 @@ document.getElementById('resetCallBtn').addEventListener('click', function(){ va
     haptic: function () { try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} return done(); },
     awake: function (on) {
       try {
-        if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wake = l; }, function () {});
+        // 판↔부르기 화면을 오가며 여러 번 불려도 잠금은 하나만 잡는다(화면이 가려지면 브라우저가 풀어서 released가 된다)
+        if (on && navigator.wakeLock && (!wake || wake.released)) navigator.wakeLock.request('screen').then(function (l) { wake = l; }, function () {});
         else if (!on && wake) { soft(wake.release()); wake = null; }
       } catch (e) {}
       return done();
@@ -149,6 +172,12 @@ document.getElementById('resetCallBtn').addEventListener('click', function(){ va
       });
     },
     onBack: function () { return function () {}; },
+    // 브라우저 공유 시트가 있으면 열고, 없으면 글을 복사한다. 글 끝에 이 사이트 주소를 붙인다
+    share: function (text) {
+      var message = text + '\n\n설치 없이 바로 열려요 👉 ' + location.origin + location.pathname;
+      if (navigator.share) return navigator.share({ text: message }).then(function () { return 'shared'; }, function (e) { if (e && e.name === 'AbortError') return 'cancel'; throw e; });
+      return Promise.resolve().then(function () { return navigator.clipboard.writeText(message); }).then(function () { return 'copied'; });
+    },
   };
   if ('serviceWorker' in navigator) addEventListener('load', function () { soft(navigator.serviceWorker.register('sw.js')); });
   dispatchEvent(new Event('ait-ready'));
