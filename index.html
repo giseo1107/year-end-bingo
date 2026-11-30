@@ -6,55 +6,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>송년 빙고</title>
   <style>
+    /* 화면 크기 기준: 1rem이 화면 폭과 높이 중 좁은 쪽에 맞춰 커지고 작아진다(375×812에서 16px). 길이는 모두 rem, 1~3px 테두리·윤곽선만 px */
+    html { font-size: clamp(11px, min(4.27vw, 2vh), 22px); font-size: clamp(11px, min(4.27vw, 2dvh), 22px); }
     * { box-sizing: border-box; overflow-wrap: anywhere; word-break: keep-all; }
     html, body { margin: 0; min-height: 100%; background: #FFF4E0 !important; color: #2B2118 !important; }
     body, button, input { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important; }
     button, input { background-color: #FFF4E0 !important; color: #2B2118 !important; }
-    body { padding: 28px 16px; }
+    body { padding: 1.75rem 1rem; }
     button, input { border-radius: 0; }
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible { outline: 3px solid #F2A900; outline-offset: 2px; }
-    .app { max-width: 480px; margin: 0 auto; }
+    .app { max-width: 32rem; margin: 0 auto; }
     .screen { display: none; }
     .screen.active { display: block; }
-    .stack { display: grid; gap: 12px; }
+    .stack { display: grid; gap: .75rem; }
     h1, p { margin: 0; }
-    h1 { color: #C8102E; font-size: 40px; line-height: 1.15; font-weight: 900; }
-    .intro { font-size: 16px; line-height: 1.6; }
+    h1 { color: #C8102E; font-size: 2.5rem; line-height: 1.15; font-weight: 900; }
+    .intro { font-size: 1rem; line-height: 1.6; }
     .primary, .caller-main { width: 100%; border: 2px solid #C8102E; color: #FFFFFF !important; background-color: #C8102E !important; font-weight: 900; }
-    .primary { height: 68px; font-size: 22px; }
-    .caller-main { height: 60px; border-color: #0B6E4F; background-color: #0B6E4F !important; font-size: 20px; }
-    .rules { font-size: 14px; line-height: 1.65; display: grid; gap: 2px; }
-    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .topline strong { font-size: 20px; font-weight: 900; }
-    .outline { border: 2px solid #2B2118; font-size: 16px; font-weight: 800; min-height: 44px; padding: 0 12px; }
-    .goal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
-    .goal button { border: 2px solid #2B2118; height: 44px; padding: 0 12px; font-weight: 800; }
+    .primary { height: 4.25rem; font-size: 1.375rem; }
+    .caller-main { height: 3.75rem; border-color: #0B6E4F; background-color: #0B6E4F !important; font-size: 1.25rem; }
+    .rules { font-size: .875rem; line-height: 1.65; display: grid; gap: .125rem; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .topline strong { font-size: 1.25rem; font-weight: 900; }
+    .outline { border: 2px solid #2B2118; font-size: 1rem; font-weight: 800; min-height: 2.75rem; padding: 0 .75rem; }
+    .goal { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .875rem; }
+    .goal button { border: 2px solid #2B2118; height: 2.75rem; padding: 0 .75rem; font-size: .8333rem; font-weight: 800; }
     .goal button.selected { background-color: #2B2118 !important; color: #FFF4E0 !important; }
-    #status { font-size: 18px; font-weight: 900; min-height: 25px; }
-    #status.bingo { background: #C8102E; color: #FFFFFF; padding: 12px; text-align: center; }
-    #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 100%; }
-    .cell { aspect-ratio: 1 / 1; min-width: 0; overflow: hidden; padding: 2px; border: 2px solid #2B2118; background: #FFFFFF !important; color: #2B2118 !important; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center; }
-    .cell.medium { font-size: 12px; }
-    .cell.long { font-size: 11px; }
-    @media (min-width: 420px) { .cell { font-size: 15px; } .cell.medium { font-size: 14px; } .cell.long { font-size: 13px; } }
+    #status { font-size: 1.125rem; font-weight: 900; min-height: 1.5625rem; }
+    #status.bingo { background: #C8102E; color: #FFFFFF; padding: .75rem; text-align: center; }
+    #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; width: 100%; container-type: inline-size; }
+    /* 칸 글자는 판 폭(cqi)을 따라가서 어느 화면에서나 칸 안 줄바꿈이 같다. cqi를 모르는 브라우저는 앞의 rem 값을 쓴다 */
+    .cell { aspect-ratio: 1 / 1; min-width: 0; overflow: hidden; padding: .125rem; border: 2px solid #2B2118; background: #FFFFFF !important; color: #2B2118 !important; font-size: .8125rem; font-size: 3.8cqi; font-weight: 700; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center; }
+    .cell.medium { font-size: .75rem; font-size: 3.5cqi; }
+    .cell.long { font-size: .6875rem; font-size: 3.2cqi; }
     .cell.marked { background: #0B6E4F !important; color: #FFFFFF !important; }
     .cell.line { background: #C8102E !important; color: #FFFFFF !important; }
     .cell.free { background: #F2A900 !important; color: #2B2118 !important; }
     .cell.free.line { background: #C8102E !important; color: #FFFFFF !important; }
-    .hint, .error, .call-note, .history-label { font-size: 14px; line-height: 1.55; }
-    .error { color: #C8102E; min-height: 21px; }
-    .number-row { display: flex; gap: 8px; align-items: stretch; }
-    .number-row input { width: 40%; min-width: 0; height: 48px; padding: 0 8px; border: 2px solid #2B2118; font-size: 18px; }
-    .number-row button { flex: 1; height: 48px; }
-    .wide { width: 100%; height: 48px; }
-    #called { min-height: 160px; padding: 24px 16px; display: flex; align-items: center; justify-content: center; text-align: center; background: #0B6E4F; color: #FFFFFF; font-size: 32px; line-height: 1.3; font-weight: 900; }
-    #called.waiting { font-size: 20px; }
-    #nextBtn { height: 72px; font-size: 24px; }
+    .hint, .error, .call-note, .history-label { font-size: .875rem; line-height: 1.55; }
+    .error { color: #C8102E; min-height: 1.3125rem; }
+    .number-row { display: flex; gap: .5rem; align-items: stretch; }
+    .number-row input { width: 40%; min-width: 0; height: 3rem; padding: 0 .5rem; border: 2px solid #2B2118; font-size: 1.125rem; }
+    .number-row button { flex: 1; height: 3rem; }
+    .wide { width: 100%; height: 3rem; }
+    #called { min-height: 10rem; padding: 1.5rem 1rem; display: flex; align-items: center; justify-content: center; text-align: center; background: #0B6E4F; color: #FFFFFF; font-size: 2rem; line-height: 1.3; font-weight: 900; }
+    #called.waiting { font-size: 1.25rem; }
+    #nextBtn { height: 4.5rem; font-size: 1.5rem; }
     #nextBtn:disabled { opacity: .4; cursor: default; }
-    #history { margin: 0; padding-left: 28px; list-style: none; font-size: 16px; line-height: 1.5; display: grid; gap: 8px; }
-    @media (max-width: 370px) { body { padding-left: 16px; padding-right: 16px; } }
-  body { padding-top: calc(28px + var(--sat, 0px) + var(--nav, 0px)); }
+    #history { margin: 0; padding-left: 1.75rem; list-style: none; font-size: 1rem; line-height: 1.5; display: grid; gap: .5rem; }
+    /* 토스 상단 바(--sat·--nav, 토스 안에서만 값이 있다) 아래에서 시작 */
+    body { padding-top: calc(1.75rem + var(--sat, 0px) + var(--nav, 0px)); }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#C8102E"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"></head>
 <body>
